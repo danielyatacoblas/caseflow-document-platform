@@ -1,0 +1,9 @@
+flowchart LR
+    A[Open case] --> B[Upload documents]
+    B --> C[Validate metadata]
+    C --> D[Assign reviewer]
+    D --> E[Review evidence]
+    E --> F{Decision}
+    F -->|approved| G[Close approved]
+    F -->|changes| H[Request correction]
+    H --> B
