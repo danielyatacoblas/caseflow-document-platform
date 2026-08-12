@@ -1,0 +1,9 @@
+flowchart LR
+    U[React Case Workspace] --> API[Spring Boot REST API]
+    API --> C[Case Domain]
+    API --> D[Document Service]
+    API --> R[Review Workflow]
+    C --> DB[(PostgreSQL)]
+    D --> OBJ[(Object Storage)]
+    R --> K[(Kafka)]
+    K --> A[Audit Trail]
