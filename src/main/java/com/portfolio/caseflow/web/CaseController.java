@@ -1,0 +1,11 @@
+package com.portfolio.caseflow.web;
+import com.portfolio.caseflow.application.CaseFlowService;import com.portfolio.caseflow.search.CaseSearchIndex;import jakarta.validation.Valid;import jakarta.validation.constraints.*;import java.io.IOException;import java.net.URI;import java.util.*;import org.springframework.core.io.InputStreamResource;import org.springframework.http.*;import org.springframework.web.bind.annotation.*;import org.springframework.web.multipart.MultipartFile;
+@RestController @RequestMapping("/api/v1") public class CaseController {private final CaseFlowService service;public CaseController(CaseFlowService s){service=s;}
+ @PostMapping("/cases") ResponseEntity<CaseFlowService.CaseView> create(@Valid @RequestBody CreateCase r){var c=service.create(r.title(),r.description());return ResponseEntity.created(URI.create("/api/v1/cases/"+c.id())).body(c);}
+ @GetMapping("/cases/{id}") CaseFlowService.CaseView find(@PathVariable UUID id){return service.find(id).orElseThrow();}
+ @PostMapping("/cases/{id}/transitions") CaseFlowService.CaseView transition(@PathVariable UUID id,@Valid @RequestBody Transition r){return service.transition(id,r.expectedVersion(),r.status());}
+ @PostMapping(value="/cases/{id}/documents",consumes=MediaType.MULTIPART_FORM_DATA_VALUE) CaseFlowService.DocumentView upload(@PathVariable UUID id,@RequestPart("file") MultipartFile f)throws IOException{return service.upload(id,Objects.requireNonNullElse(f.getOriginalFilename(),"document.bin"),Objects.requireNonNullElse(f.getContentType(),MediaType.APPLICATION_OCTET_STREAM_VALUE),f.getSize(),f.getInputStream());}
+ @GetMapping("/documents/{id}") ResponseEntity<InputStreamResource> download(@PathVariable UUID id){var d=service.download(id);return ResponseEntity.ok().contentType(MediaType.parseMediaType(d.contentType())).contentLength(d.size()).header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\""+d.filename()+"\"").body(new InputStreamResource(d.stream()));}
+ @GetMapping("/search") List<CaseSearchIndex.SearchHit> search(@RequestParam @NotBlank String q,@RequestParam(defaultValue="10") @Min(1) @Max(50) int limit){return service.search(q,limit);}
+ record CreateCase(@NotBlank String title,@NotBlank String description){}record Transition(@Min(0)long expectedVersion,@NotBlank String status){}
+}

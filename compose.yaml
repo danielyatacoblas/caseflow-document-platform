@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: caseflow, POSTGRES_USER: caseflow, POSTGRES_PASSWORD: caseflow }
+    ports: ["5442:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U caseflow -d caseflow"], interval: 5s, timeout: 3s, retries: 10 }
+    volumes: [caseflow-postgres:/var/lib/postgresql/data]
+  minio:
+    image: minio/minio:RELEASE.2025-07-23T15-54-02Z-cpuv1
+    command: server /data --console-address ":9001"
+    environment: { MINIO_ROOT_USER: caseflow, MINIO_ROOT_PASSWORD: caseflow-secret }
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [caseflow-minio:/data]
+  opensearch:
+    image: opensearchproject/opensearch:3.7.0
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports: ["9200:9200"]
+    volumes: [caseflow-opensearch:/usr/share/opensearch/data]
+volumes:
+  caseflow-postgres:
+  caseflow-minio:
+  caseflow-opensearch:

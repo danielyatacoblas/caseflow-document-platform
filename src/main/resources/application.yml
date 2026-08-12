@@ -1,0 +1,12 @@
+spring:
+  application: { name: caseflow-document-platform }
+  datasource: { url: "${CASEFLOW_DB_URL:jdbc:postgresql://localhost:5442/caseflow}", username: "${CASEFLOW_DB_USER:caseflow}", password: "${CASEFLOW_DB_PASSWORD:caseflow}" }
+  jpa: { open-in-view: false, hibernate: { ddl-auto: validate } }
+  flyway: { enabled: true }
+  servlet: { multipart: { max-file-size: 20MB, max-request-size: 20MB } }
+server: { port: "${CASEFLOW_PORT:8092}", shutdown: graceful }
+management: { endpoints: { web: { exposure: { include: "health,info,metrics,prometheus" } } } }
+caseflow:
+  minio: { endpoint: "${MINIO_ENDPOINT:http://localhost:9000}", access-key: "${MINIO_ACCESS_KEY:caseflow}", secret-key: "${MINIO_SECRET_KEY:caseflow-secret}", bucket: case-documents }
+  opensearch: { endpoint: "${OPENSEARCH_ENDPOINT:http://localhost:9200}" }
+  index: { interval-ms: 1000 }

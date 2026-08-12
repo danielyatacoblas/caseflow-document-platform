@@ -1,0 +1,1 @@
+package com.portfolio.caseflow.persistence;import java.util.*;import org.springframework.data.jpa.repository.JpaRepository;public interface IndexQueueRepository extends JpaRepository<IndexQueueJpaEntity,UUID>{List<IndexQueueJpaEntity> findTop50ByStatusOrderByCreatedAtAsc(String status);}

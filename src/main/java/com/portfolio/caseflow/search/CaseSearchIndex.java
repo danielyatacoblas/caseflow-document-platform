@@ -1,0 +1,1 @@
+package com.portfolio.caseflow.search;import java.util.*;public interface CaseSearchIndex {void index(CaseDocument document);List<SearchHit> search(String query,int limit);record CaseDocument(UUID id,String title,String description,String status,List<String> filenames){}record SearchHit(UUID id,String title,String status,double score){}}

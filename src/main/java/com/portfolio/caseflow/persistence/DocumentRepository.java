@@ -1,0 +1,1 @@
+package com.portfolio.caseflow.persistence;import java.util.*;import org.springframework.data.jpa.repository.JpaRepository;public interface DocumentRepository extends JpaRepository<DocumentJpaEntity,UUID>{List<DocumentJpaEntity> findByCaseId(UUID caseId);}
