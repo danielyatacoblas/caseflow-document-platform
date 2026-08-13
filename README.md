@@ -14,7 +14,7 @@ con límites claros entre base de datos, objetos y buscador.</i></p>
   <img src="https://img.shields.io/badge/MinIO-object_storage-C72E49?logo=minio&logoColor=white" alt="MinIO">
   <img src="https://img.shields.io/badge/OpenSearch-full_text-005EB8?logo=opensearch&logoColor=white" alt="OpenSearch">
   <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
-  <img src="https://img.shields.io/badge/pruebas-2_aprobadas-2EAD33" alt="2 pruebas">
+  <img src="https://img.shields.io/badge/pruebas-3_aprobadas-2EAD33" alt="3 pruebas">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-blue" alt="MIT"></a>
 </p>
 
@@ -64,9 +64,15 @@ apagada.
 
 ## Capturas
 
-| Escritorio | Móvil |
-|---|---|
-| <img src="docs/screenshots/dashboard-desktop.png" alt="CaseFlow escritorio" width="620"> | <img src="docs/screenshots/dashboard-mobile.png" alt="CaseFlow móvil" width="230"> |
+| Pantalla | Claro | Oscuro |
+|---|---|---|
+| Workspace | ![Workspace claro](docs/screenshots/01-workspace-light.png) | ![Workspace oscuro](docs/screenshots/01-workspace-dark.png) |
+| Expedientes | ![Expedientes claro](docs/screenshots/02-expedientes-light.png) | ![Expedientes oscuro](docs/screenshots/02-expedientes-dark.png) |
+| Documentos | ![Documentos claro](docs/screenshots/03-documentos-light.png) | ![Documentos oscuro](docs/screenshots/03-documentos-dark.png) |
+| Aprobaciones | ![Aprobaciones claro](docs/screenshots/04-aprobaciones-light.png) | ![Aprobaciones oscuro](docs/screenshots/04-aprobaciones-dark.png) |
+| Búsqueda | ![Búsqueda clara](docs/screenshots/05-busqueda-light.png) | ![Búsqueda oscura](docs/screenshots/05-busqueda-dark.png) |
+
+<p align="center"><img src="docs/screenshots/dashboard-mobile.png" alt="CaseFlow móvil" width="230"></p>
 
 ---
 
@@ -163,6 +169,9 @@ cd frontend && npm ci && npm test && npm run build
 ---
 
 ## GitFlow
+
+El gráfico representa el historial real hasta `v0.3.0`, con ramas, merges
+`--no-ff`, hotfix, releases, tags y retorno hacia `develop`.
 
 <p align="center">
   <img src="diagrams/rendered/gitflow.svg" alt="GitFlow CaseFlow" width="760">
