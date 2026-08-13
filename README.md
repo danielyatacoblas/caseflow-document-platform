@@ -1,45 +1,202 @@
-# CaseFlow Document Platform
+<p align="center">
+  <img src="docs/screenshots/dashboard-desktop.png" alt="Workspace documental CaseFlow" width="820">
+</p>
 
-## Objetivo del proyecto
+<h1 align="center">CaseFlow Document Platform</h1>
 
-Demostrar un workspace documental Full Stack para expedientes, archivos,
-búsqueda y aprobaciones. El backend Java 21 coordina PostgreSQL, MinIO y
-OpenSearch; la consola React presenta el ciclo de revisión, los SLA y la
-indexación desde una interfaz responsiva.
+<p align="center"><i>Expedientes, archivos, transiciones e indexación full-text
+con límites claros entre base de datos, objetos y buscador.</i></p>
 
-## Evidencia visual
+<p align="center">
+  <a href="https://github.com/danielyatacoblas/caseflow-document-platform/actions/workflows/ci.yml"><img src="https://github.com/danielyatacoblas/caseflow-document-platform/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white" alt="Java 21">
+  <img src="https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/MinIO-object_storage-C72E49?logo=minio&logoColor=white" alt="MinIO">
+  <img src="https://img.shields.io/badge/OpenSearch-full_text-005EB8?logo=opensearch&logoColor=white" alt="OpenSearch">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
+  <img src="https://img.shields.io/badge/pruebas-2_aprobadas-2EAD33" alt="2 pruebas">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-blue" alt="MIT"></a>
+</p>
 
-![Workspace CaseFlow](docs/screenshots/dashboard-desktop.png)
+---
 
-| Arquitectura | Flujo funcional | GitFlow |
-|---|---|---|
-| ![Arquitectura](diagrams/rendered/architecture.svg) | ![Flujo](diagrams/rendered/flow.svg) | ![GitFlow](diagrams/rendered/gitflow.svg) |
+## Qué es
 
-Disponible también la [vista móvil](docs/screenshots/dashboard-mobile.png).
+Guardar un expediente completo como una fila o meter archivos binarios en la
+misma base que el workflow vuelve costosa cada consulta y mezcla
+responsabilidades. Al mismo tiempo, un buscador no debe convertirse en la
+fuente de verdad de un caso.
 
-## Consola web
+**CaseFlow separa esas necesidades:** PostgreSQL conserva metadatos, estados y
+versiones; MinIO almacena el contenido original; OpenSearch indexa texto y
+nombres. Un lote con cursor reconstruye el índice sin cargar todo en memoria y
+puede continuar desde un punto conocido.
+
+---
+
+## Probar el workspace sin infraestructura
 
 ```bash
-cd frontend
+git clone https://github.com/danielyatacoblas/caseflow-document-platform.git
+cd caseflow-document-platform/frontend
 npm ci
 npm run dev
 ```
 
-La UI abre en `http://localhost:5176` y enruta la API hacia
-`http://localhost:8092`.
+Abrir `http://localhost:5176`. La pantalla usa expedientes ficticios y
+permanece funcional en modo demostración mientras la API de `8092` esté
+apagada.
 
-Java 21/Spring Boot case-management backend with PostgreSQL workflow state,
-MinIO document storage, OpenSearch full-text search and cursor-based batch
-reindexing. Run dependencies with `docker compose up -d`, then `./gradlew bootRun`.
-The API listens on `8092`.
+---
 
-## Demonstrated flow
+## Funcionalidades
 
-1. `POST /api/v1/cases` creates an optimistic-versioned case.
-2. `POST /api/v1/cases/{id}/documents` streams a multipart file to MinIO.
-3. A cursor-limited batch indexes case metadata and filenames in OpenSearch.
-4. `GET /api/v1/search?q=...` queries title, description and filenames.
-5. `GET /api/v1/documents/{id}` streams the original object back to the client.
+1. Creación y consulta de expedientes con versión optimista.
+2. Transiciones explícitas del workflow.
+3. Upload multipart en streaming hacia MinIO.
+4. Download del objeto original conservando tipo y tamaño.
+5. Metadatos documentales en PostgreSQL, sin binarios en la tabla.
+6. Búsqueda por título, descripción y nombre de archivo.
+7. Reindexación por lotes limitada y reanudable mediante cursor.
+8. Flyway, Docker Compose, health, CI y workspace React responsivo.
 
-The local OpenSearch security plugin is disabled only inside Compose. A real
-deployment must enable TLS and authentication.
+---
+
+## Capturas
+
+| Escritorio | Móvil |
+|---|---|
+| <img src="docs/screenshots/dashboard-desktop.png" alt="CaseFlow escritorio" width="620"> | <img src="docs/screenshots/dashboard-mobile.png" alt="CaseFlow móvil" width="230"> |
+
+---
+
+## Arquitectura y flujo
+
+<p align="center">
+  <img src="diagrams/rendered/architecture.svg" alt="Arquitectura CaseFlow" width="820">
+</p>
+
+<p align="center">
+  <img src="diagrams/rendered/flow.svg" alt="Flujo de revisión CaseFlow" width="820">
+</p>
+
+Los diagramas son reproducibles con `pwsh scripts/render-diagrams.ps1`.
+
+---
+
+## Decisiones de diseño
+
+- **PostgreSQL es la fuente de verdad** de estados y metadatos.
+- **MinIO recibe streams**, evitando copiar el documento completo varias veces
+  dentro de la JVM.
+- **OpenSearch es una proyección reconstruible**, no el registro oficial.
+- **Las transiciones reciben versión esperada** para no pisar revisiones
+  concurrentes.
+- **La reindexación usa cursor y límite**, por lo que reiniciar el proceso no
+  exige comenzar desde cero ni leer todos los casos.
+- **El plugin de seguridad de OpenSearch solo se desactiva en Compose**; no es
+  una recomendación de producción.
+
+Los ADR están indexados en [`docs/README.md`](docs/README.md).
+
+---
+
+## Instalación completa
+
+Requiere Java 21, Docker y Node.js 24.
+
+```bash
+docker compose up -d
+./gradlew bootRun
+```
+
+La API escucha en `http://localhost:8092`; Compose inicia PostgreSQL, MinIO y
+OpenSearch.
+
+```bash
+curl -X POST http://localhost:8092/api/v1/cases +  -H "Content-Type: application/json" +  -d '{"title":"Revisión contractual","description":"Expediente sintético"}'
+
+curl -X POST http://localhost:8092/api/v1/cases/{caseId}/documents +  -F "file=@contrato.pdf"
+
+curl "http://localhost:8092/api/v1/search?q=contrato&limit=10"
+```
+
+---
+
+## API
+
+| Método | Ruta | Uso |
+|---|---|---|
+| `POST` | `/api/v1/cases` | Crear expediente |
+| `GET` | `/api/v1/cases/{id}` | Consultar estado y versión |
+| `POST` | `/api/v1/cases/{id}/transitions` | Cambiar estado |
+| `POST` | `/api/v1/cases/{id}/documents` | Subir documento |
+| `GET` | `/api/v1/documents/{id}` | Descargar original |
+| `GET` | `/api/v1/search?q=...` | Búsqueda full-text |
+
+---
+
+## Pruebas, comandos y stack
+
+```bash
+./gradlew clean test
+cd frontend && npm ci && npm test && npm run build
+```
+
+| Comando | Resultado |
+|---|---|
+| `docker compose up -d` | PostgreSQL, MinIO y OpenSearch |
+| `./gradlew bootRun` | API documental |
+| `./gradlew clean test` | Workflow y límites de aplicación |
+| `npm test` | Workspace y modo demostración |
+| `pwsh scripts/verify.ps1` | Verificación integral |
+
+| Capa | Tecnología |
+|---|---|
+| Backend | Java 21, Spring Boot 4.1 |
+| Metadatos | PostgreSQL, JPA, Flyway |
+| Objetos | MinIO |
+| Búsqueda | OpenSearch |
+| Frontend | React 19, TypeScript 7, Vite 8 |
+| Pruebas | JUnit, Spring Boot Test, Vitest |
+
+---
+
+## GitFlow
+
+<p align="center">
+  <img src="diagrams/rendered/gitflow.svg" alt="GitFlow CaseFlow" width="760">
+</p>
+
+`main` contiene releases; `develop` integra; las ramas `feature/*`,
+`docs/*`, `fix/*`, `hotfix/*` y `release/*` preservan la intención del
+cambio. Los merges son `--no-ff` y cada release tiene tag.
+
+---
+
+## Estructura
+
+```text
+caseflow-document-platform/
+├── src/main/java/              # Casos, documentos, búsqueda y API
+├── src/main/resources/         # Configuración y Flyway
+├── src/test/                   # Pruebas del servicio de aplicación
+├── frontend/                   # Workspace React
+├── docs/adr/                   # Límites e indexación reanudable
+├── docs/screenshots/           # Evidencia desktop/móvil
+├── diagrams/                   # Mermaid y renders
+├── scripts/                    # Verificación y diagramas
+├── compose.yaml                # PostgreSQL, MinIO y OpenSearch
+└── .github/workflows/ci.yml    # CI backend + frontend
+```
+
+---
+
+## Autor
+
+[Daniel Yataco Blas](https://github.com/danielyatacoblas) — autor principal
+del diseño, implementación, pruebas y documentación.
+
+## Licencia
+
+[MIT](LICENSE) · Daniel Yataco Blas
